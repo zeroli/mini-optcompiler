@@ -15,6 +15,8 @@ std::unique_ptr<FunctionPass> createConstFoldPass();
 std::unique_ptr<FunctionPass> createDCEPass();
 // 稀疏条件常量传播：在只考虑可执行路径的前提下传播常量，并删除不可达代码。
 std::unique_ptr<FunctionPass> createSCCPPass();
+// 全局值编号：沿支配树消除冗余的纯运算（公共子表达式消除的全局版本）。
+std::unique_ptr<FunctionPass> createGVNPass();
 
 // 把 bb 的终结指令替换为跳往 target 的无条件跳转，并清理其它后继 phi 中来自 bb 的入边。
 void setUnconditionalBr(BasicBlock* bb, BasicBlock* target);
