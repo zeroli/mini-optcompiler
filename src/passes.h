@@ -21,6 +21,8 @@ std::unique_ptr<FunctionPass> createGVNPass();
 std::unique_ptr<FunctionPass> createSimplifyCFGPass();
 // 循环不变量外提：把循环中结果不变的纯运算移到 preheader（必要时创建 preheader）。
 std::unique_ptr<FunctionPass> createLICMPass();
+// 指令合并：代数恒等式、规范化、强度削减（乘 2^k → 左移）、常量重结合。
+std::unique_ptr<FunctionPass> createInstCombinePass();
 
 // 把 bb 的终结指令替换为跳往 target 的无条件跳转，并清理其它后继 phi 中来自 bb 的入边。
 void setUnconditionalBr(BasicBlock* bb, BasicBlock* target);
