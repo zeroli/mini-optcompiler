@@ -1,0 +1,25 @@
+; 常量实参 + 内联 + SCCP：整个 main 折叠为一个常量。
+func @main() {
+entry:
+  %a = call @poly(2)
+  %b = call @pick(1, %a, 100)
+  ret %b
+}
+
+func @poly(%x) {
+entry:
+  %x2 = mul %x, %x
+  %t = mul %x2, 3
+  %u = add %t, %x
+  %v = sub %u, 5
+  ret %v
+}
+
+func @pick(%c, %a, %b) {
+entry:
+  condbr %c, A, B
+A:
+  ret %a
+B:
+  ret %b
+}

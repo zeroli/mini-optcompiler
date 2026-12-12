@@ -1,0 +1,44 @@
+; 前端风格的代码：局部变量全在内存中，循环里有不变量、冗余计算、死分支和可内联的小函数。
+; 计算 sum_{i=0}^{n-1} (2*scale(k) + i*4)
+func @main(%n, %k) {
+entry:
+  %i = alloca
+  %s = alloca
+  store %i, 0
+  store %s, 0
+  br cond
+cond:
+  %iv = load %i
+  %c = lt %iv, %n
+  condbr %c, body, exit
+body:
+  %a = call @scale(%k)
+  %b = mul %iv, 4
+  %d = call @scale(%k)
+  %t1 = add %a, %b
+  %t2 = add %t1, %d
+  %sv = load %s
+  %s2 = add %sv, %t2
+  store %s, %s2
+  %dbg = eq 0, 1
+  condbr %dbg, debug, latch
+debug:
+  %junk = mul %s2, 1000
+  store %s, %junk
+  br latch
+latch:
+  %iv2 = load %i
+  %i2 = add %iv2, 1
+  store %i, %i2
+  br cond
+exit:
+  %r = load %s
+  ret %r
+}
+
+func @scale(%x) {
+entry:
+  %y = mul %x, 3
+  %z = add %y, 0
+  ret %z
+}
