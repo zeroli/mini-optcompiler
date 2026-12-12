@@ -1,0 +1,32 @@
+cmake_minimum_required(VERSION 3.14)
+project(mini_optcompiler CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+if(MSVC)
+  add_compile_options(/W4 /utf-8)
+else()
+  add_compile_options(-Wall -Wextra)
+endif()
+
+file(GLOB MOC_SOURCES CONFIGURE_DEPENDS src/*.cpp src/passes/*.cpp)
+add_library(moc STATIC ${MOC_SOURCES})
+target_include_directories(moc PUBLIC src)
+
+enable_testing()
+file(GLOB MOC_TESTS CONFIGURE_DEPENDS tests/test_*.cpp)
+foreach(test_src ${MOC_TESTS})
+  get_filename_component(test_name ${test_src} NAME_WE)
+  add_executable(${test_name} ${test_src})
+  target_link_libraries(${test_name} PRIVATE moc)
+  target_include_directories(${test_name} PRIVATE tests)
+  add_test(NAME ${test_name} COMMAND ${test_name})
+  set_tests_properties(${test_name} PROPERTIES WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+endforeach()
+
+if(EXISTS ${CMAKE_SOURCE_DIR}/tools/optc.cpp)
+  add_executable(optc tools/optc.cpp)
+  target_link_libraries(optc PRIVATE moc)
+endif()
