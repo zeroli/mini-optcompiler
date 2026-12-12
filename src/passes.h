@@ -19,6 +19,8 @@ std::unique_ptr<FunctionPass> createSCCPPass();
 std::unique_ptr<FunctionPass> createGVNPass();
 // CFG 化简：折叠常量分支、合并直线块、消除跳板块、删除不可达块。
 std::unique_ptr<FunctionPass> createSimplifyCFGPass();
+// 循环不变量外提：把循环中结果不变的纯运算移到 preheader（必要时创建 preheader）。
+std::unique_ptr<FunctionPass> createLICMPass();
 
 // 把 bb 的终结指令替换为跳往 target 的无条件跳转，并清理其它后继 phi 中来自 bb 的入边。
 void setUnconditionalBr(BasicBlock* bb, BasicBlock* target);
