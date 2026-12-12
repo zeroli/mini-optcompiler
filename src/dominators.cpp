@@ -15,7 +15,13 @@ std::vector<BasicBlock*> computeRPO(const Function& f) {
   std::vector<std::pair<BasicBlock*, size_t>> stack;
   std::vector<std::vector<BasicBlock*>> succCache;
   stack.push_back({f.entry(), 0});
-  succCache.push_back(f.entry()->succs());
+  // ??????,?? RPO ??????"???"??,????????
+  auto revSuccs = [](BasicBlock* b) {
+    auto s = b->succs();
+    std::reverse(s.begin(), s.end());
+    return s;
+  };
+  succCache.push_back(revSuccs(f.entry()));
   visited.insert(f.entry());
   while (!stack.empty()) {
     auto& top = stack.back();
@@ -24,7 +30,7 @@ std::vector<BasicBlock*> computeRPO(const Function& f) {
       BasicBlock* s = succs[top.second++];
       if (visited.insert(s).second) {
         stack.push_back({s, 0});
-        succCache.push_back(s->succs());
+        succCache.push_back(revSuccs(s));
       }
     } else {
       post.push_back(top.first);
