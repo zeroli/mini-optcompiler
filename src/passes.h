@@ -23,6 +23,8 @@ std::unique_ptr<FunctionPass> createSimplifyCFGPass();
 std::unique_ptr<FunctionPass> createLICMPass();
 // 指令合并：代数恒等式、规范化、强度削减（乘 2^k → 左移）、常量重结合。
 std::unique_ptr<FunctionPass> createInstCombinePass();
+// 函数内联：被调函数指令数 <= threshold 且非直接递归时，把函数体复制到调用点。
+std::unique_ptr<FunctionPass> createInlinerPass(size_t threshold = 40);
 
 // 把 bb 的终结指令替换为跳往 target 的无条件跳转，并清理其它后继 phi 中来自 bb 的入边。
 void setUnconditionalBr(BasicBlock* bb, BasicBlock* target);
