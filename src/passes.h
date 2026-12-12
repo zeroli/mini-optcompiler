@@ -13,6 +13,11 @@ std::unique_ptr<FunctionPass> createMem2RegPass();
 std::unique_ptr<FunctionPass> createConstFoldPass();
 // 死代码消除（标记-清除）：删除对副作用无贡献的指令。
 std::unique_ptr<FunctionPass> createDCEPass();
+// 稀疏条件常量传播：在只考虑可执行路径的前提下传播常量，并删除不可达代码。
+std::unique_ptr<FunctionPass> createSCCPPass();
+
+// 把 bb 的终结指令替换为跳往 target 的无条件跳转，并清理其它后继 phi 中来自 bb 的入边。
+void setUnconditionalBr(BasicBlock* bb, BasicBlock* target);
 
 // 若 phi 所有入值相同（忽略自引用）返回该值，否则返回 nullptr。
 Value* trivialPhiValue(const Instruction* phi);
