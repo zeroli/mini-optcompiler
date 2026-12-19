@@ -15,12 +15,13 @@ std::unique_ptr<FunctionPass> createPassByName(const std::string& n) {
   if (n == "instcombine") return createInstCombinePass();
   if (n == "inline") return createInlinerPass();
   if (n == "loop-simplify") return createLoopSimplifyPass();
+  if (n == "loop-rotate") return createLoopRotatePass();
   return nullptr;
 }
 
 std::vector<std::string> availablePasses() {
   return {"mem2reg", "constfold", "dce", "sccp", "gvn", "simplifycfg", "licm", "instcombine", "inline",
-          "loop-simplify"};
+          "loop-simplify", "loop-rotate"};
 }
 
 void buildPipeline(PassManager& pm, int level) {

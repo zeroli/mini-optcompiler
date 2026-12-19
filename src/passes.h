@@ -29,6 +29,8 @@ std::unique_ptr<FunctionPass> createInlinerPass(size_t threshold = 40);
 // ---- 循环优化（docs/14 起） ----
 // 循环规范化：preheader、唯一 latch、专用出口、LCSSA。
 std::unique_ptr<FunctionPass> createLoopSimplifyPass();
+// 循环旋转：while 循环 → 守卫 + do-while（latch 成为唯一出口块）。
+std::unique_ptr<FunctionPass> createLoopRotatePass(size_t maxHeaderSize = 16);
 
 // 把 bb 的终结指令替换为跳往 target 的无条件跳转，并清理其它后继 phi 中来自 bb 的入边。
 void setUnconditionalBr(BasicBlock* bb, BasicBlock* target);
