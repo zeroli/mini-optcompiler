@@ -1,0 +1,89 @@
+; -O3 循环优化示例：optc -O3 -run main 7 examples/loops.ir
+func @main(%n) {
+entry:
+  %a = call @sum(10)
+  %b = call @flagged(%n, 1)
+  %c = call @first(%n)
+  %d = call @strided(%n)
+  %t1 = add %a, %b
+  %t2 = add %t1, %c
+  %t3 = add %t2, %d
+  ret %t3
+}
+
+; 常数次循环：展开 + 常量传播后整体折叠为常数 45
+func @sum(%n) {
+entry:
+  br h
+h:
+  %i = phi [0, entry], [%i2, h]
+  %s = phi [0, entry], [%s2, h]
+  %s2 = add %s, %i
+  %i2 = add %i, 1
+  %c = lt %i2, %n
+  condbr %c, h, x
+x:
+  ret %s2
+}
+
+; 循环不变条件：unswitch
+func @flagged(%n, %f) {
+entry:
+  br h
+h:
+  %i = phi [0, entry], [%i2, l]
+  %s = phi [0, entry], [%s2, l]
+  %c = lt %i, %n
+  condbr %c, b, x
+b:
+  condbr %f, t, e
+t:
+  %v1 = mul %i, 3
+  br l
+e:
+  %v2 = add %i, 1
+  br l
+l:
+  %v = phi [%v1, t], [%v2, e]
+  %s2 = add %s, %v
+  %i2 = add %i, 1
+  br h
+x:
+  ret %s
+}
+
+; 首次迭代特殊（prev 初值与之后不同）：peel
+func @first(%n) {
+entry:
+  br h
+h:
+  %i = phi [0, entry], [%i2, l]
+  %p = phi [100, entry], [7, l]
+  %s = phi [0, entry], [%s2, l]
+  %c = lt %i, %n
+  condbr %c, l, x
+l:
+  %s2 = add %s, %p
+  %i2 = add %i, 1
+  br h
+x:
+  ret %s
+}
+
+; 派生归纳变量 i*8：强度削弱
+func @strided(%n) {
+entry:
+  br h
+h:
+  %i = phi [0, entry], [%i2, l]
+  %s = phi [0, entry], [%s2, l]
+  %c = lt %i, %n
+  condbr %c, l, x
+l:
+  %m = mul %i, 8
+  %s2 = add %s, %m
+  %i2 = add %i, 1
+  br h
+x:
+  ret %s
+}

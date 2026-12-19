@@ -1,7 +1,7 @@
 // optc：命令行优化驱动，类似 LLVM 的 opt。
 //
 // 用法：optc [选项] <输入.ir>
-//   -O0 / -O1 / -O2           优化级别（默认 -O2）
+//   -O0 / -O1 / -O2 / -O3     优化级别（默认 -O2；-O3 追加循环优化）
 //   -passes=a,b,c             指定 pass 序列（覆盖 -O）
 //   -print-after-all          每个 pass 后把 IR 打印到 stderr
 //   -verify                   每个 pass 后校验 IR
@@ -18,7 +18,7 @@
 using namespace moc;
 
 static int usage() {
-  std::cerr << "usage: optc [-O0|-O1|-O2] [-passes=a,b,c] [-print-after-all] [-verify] "
+  std::cerr << "usage: optc [-O0|-O1|-O2|-O3] [-passes=a,b,c] [-print-after-all] [-verify] "
                "[-run fn args...] input.ir\n  passes:";
   for (auto& p : availablePasses()) std::cerr << " " << p;
   std::cerr << "\n";
@@ -37,7 +37,7 @@ int main(int argc, char** argv) {
   bool printAll = false, verify = false;
   for (int i = 1; i < argc; ++i) {
     std::string a = argv[i];
-    if (a == "-O0" || a == "-O1" || a == "-O2") {
+    if (a == "-O0" || a == "-O1" || a == "-O2" || a == "-O3") {
       level = a[2] - '0';
     } else if (a.rfind("-passes=", 0) == 0) {
       passes = a.substr(8);
@@ -97,11 +97,7 @@ int main(int argc, char** argv) {
       }
       pm.run(*m);
     } else {
-      buildPipeline(pm, level);
-      if (level >= 2)
-        pm.runToFixpoint(*m, 8);
-      else
-        pm.run(*m);
+      optimizeModule(*m, level, verify, printAll ? &std::cerr : nullptr);
     }
 
     printModule(std::cout, *m);
