@@ -48,6 +48,21 @@ L2:
 | 12 | 函数内联（Inliner） | docs/12-inline.md |
 | 13 | 优化流水线、命令行驱动 `optc`、端到端测试 | docs/13-pipeline.md |
 
+## 第二阶段：循环优化专题
+
+| # | 特性 | 文档 |
+|---|------|------|
+| 14 | 循环规范形式：LoopSimplify（preheader/唯一 latch/专用出口）+ LCSSA | docs/14-loop-simplify.md |
+| 15 | 归纳变量分析（仿射递推 {start,+,step}）与循环次数计算（简化版 SCEV） | docs/15-induction.md |
+| 16 | 循环旋转（while → 带守卫的 do-while） | docs/16-loop-rotate.md |
+| 17 | 归纳变量化简：出口值替换（IndVarSimplify） | docs/17-indvars.md |
+| 18 | 循环强度削减（LSR：`i*c` → 新归纳变量） | docs/18-lsr.md |
+| 19 | 循环删除（Loop Deletion） | docs/19-loop-deletion.md |
+| 20 | 循环外提判断（Loop Unswitching） | docs/20-unswitch.md |
+| 21 | 循环展开（完全展开 + 部分展开） | docs/21-unroll.md |
+| 22 | 循环剥离（Loop Peeling） | docs/22-peel.md |
+| 23 | -O3 循环优化流水线与端到端测试 | docs/23-loop-pipeline.md |
+
 ## 目录结构
 
 ```

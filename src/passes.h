@@ -26,6 +26,10 @@ std::unique_ptr<FunctionPass> createInstCombinePass();
 // 函数内联：被调函数指令数 <= threshold 且非直接递归时，把函数体复制到调用点。
 std::unique_ptr<FunctionPass> createInlinerPass(size_t threshold = 40);
 
+// ---- 循环优化（docs/14 起） ----
+// 循环规范化：preheader、唯一 latch、专用出口、LCSSA。
+std::unique_ptr<FunctionPass> createLoopSimplifyPass();
+
 // 把 bb 的终结指令替换为跳往 target 的无条件跳转，并清理其它后继 phi 中来自 bb 的入边。
 void setUnconditionalBr(BasicBlock* bb, BasicBlock* target);
 
