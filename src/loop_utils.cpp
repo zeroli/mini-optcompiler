@@ -173,4 +173,49 @@ bool simplifyLoops(Function& f) {
   return changed;
 }
 
+Value* mapValue(const ValueMap& vm, Value* v) {
+  auto it = vm.find(v);
+  return it == vm.end() ? v : it->second;
+}
+
+std::vector<BasicBlock*> cloneBlocks(Function& f, const std::vector<BasicBlock*>& blocks, const std::string& suffix,
+                                     ValueMap& vmap, BlockMap& bmap) {
+  std::vector<BasicBlock*> out;
+  for (BasicBlock* b : blocks) {
+    BasicBlock* nb = f.addBlock(uniqueBlockName(f, b->name + suffix));
+    bmap[b] = nb;
+    out.push_back(nb);
+  }
+  // 两遍：先建所有指令外壳并登记映射，再填操作数——phi 可能引用后面才定义的值
+  std::vector<std::pair<Instruction*, Instruction*>> pairs;
+  for (BasicBlock* b : blocks)
+    for (auto& i : b->insts()) {
+      if (vmap.count(i.get())) continue;
+      auto c = std::make_unique<Instruction>(i->op(), i->name.empty() ? "" : i->name + suffix);
+      c->callee = i->callee;
+      Instruction* ci = bmap[b]->append(std::move(c));
+      vmap[i.get()] = ci;
+      pairs.push_back({i.get(), ci});
+    }
+  for (auto& [src, dst] : pairs) {
+    for (Value* v : src->operands()) dst->addOperand(mapValue(vmap, v));
+    for (BasicBlock* t : src->blocks) {
+      auto it = bmap.find(t);
+      dst->blocks.push_back(it == bmap.end() ? t : it->second);
+    }
+  }
+  return out;
+}
+
+void addExitIncomingsForClone(const std::vector<BasicBlock*>& exits, const ValueMap& vmap, const BlockMap& bmap) {
+  for (BasicBlock* e : exits)
+    for (Instruction* phi : e->phis()) {
+      size_t n = phi->numOperands();
+      for (size_t k = 0; k < n; ++k) {
+        auto it = bmap.find(phi->blocks[k]);
+        if (it != bmap.end()) phi->addIncoming(mapValue(vmap, phi->operand(k)), it->second);
+      }
+    }
+}
+
 }  // namespace moc

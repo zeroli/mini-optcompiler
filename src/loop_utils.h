@@ -47,4 +47,21 @@ bool simplifyLoops(Function& f);
 // 单个循环是否已是规范形式（所有循环变换的前置检查）。
 bool isSimplifiedLoop(const Loop& loop);
 
+// ---- 克隆 ----
+using ValueMap = std::map<Value*, Value*>;
+using BlockMap = std::map<BasicBlock*, BasicBlock*>;
+
+// 映射查找：不在表中则返回自身。
+Value* mapValue(const ValueMap& vm, Value* v);
+
+// 复制一组块（新块加在函数末尾，名字加 suffix）。
+// * 指令的操作数/块引用若在 vmap/bmap 中则替换为副本，否则保持原样（如循环外的值）；
+// * 调用前已在 vmap 中的指令不会被复制（用来"丢弃"header phi，改用指定的值）。
+// 返回新块列表；vmap/bmap 中记录原→副本的映射。
+std::vector<BasicBlock*> cloneBlocks(Function& f, const std::vector<BasicBlock*>& blocks, const std::string& suffix,
+                                     ValueMap& vmap, BlockMap& bmap);
+
+// 复制循环体后：出口块 phi 中每条来自被复制块 X 的入边 [v, X]，添加对应的 [v', X']。
+void addExitIncomingsForClone(const std::vector<BasicBlock*>& exits, const ValueMap& vmap, const BlockMap& bmap);
+
 }  // namespace moc

@@ -37,6 +37,8 @@ std::unique_ptr<FunctionPass> createIndVarSimplifyPass();
 std::unique_ptr<FunctionPass> createLoopStrengthReducePass();
 // 循环删除：无副作用、结果不被使用、可证明终止的循环。
 std::unique_ptr<FunctionPass> createLoopDeletionPass();
+// 循环外提判断：复制循环，把循环不变的条件分支提到循环外。
+std::unique_ptr<FunctionPass> createLoopUnswitchPass(size_t maxLoopSize = 60, int maxUnswitches = 4);
 
 // 把 bb 的终结指令替换为跳往 target 的无条件跳转，并清理其它后继 phi 中来自 bb 的入边。
 void setUnconditionalBr(BasicBlock* bb, BasicBlock* target);
