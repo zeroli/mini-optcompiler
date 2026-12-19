@@ -35,6 +35,8 @@ std::unique_ptr<FunctionPass> createLoopRotatePass(size_t maxHeaderSize = 16);
 std::unique_ptr<FunctionPass> createIndVarSimplifyPass();
 // 循环强度削减：仿射值 * 常数 → 新的归纳变量（每次迭代一次加法）。
 std::unique_ptr<FunctionPass> createLoopStrengthReducePass();
+// 循环删除：无副作用、结果不被使用、可证明终止的循环。
+std::unique_ptr<FunctionPass> createLoopDeletionPass();
 
 // 把 bb 的终结指令替换为跳往 target 的无条件跳转，并清理其它后继 phi 中来自 bb 的入边。
 void setUnconditionalBr(BasicBlock* bb, BasicBlock* target);
