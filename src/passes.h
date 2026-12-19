@@ -33,6 +33,8 @@ std::unique_ptr<FunctionPass> createLoopSimplifyPass();
 std::unique_ptr<FunctionPass> createLoopRotatePass(size_t maxHeaderSize = 16);
 // 归纳变量化简：循环次数已知时，用闭式计算替换仿射的循环出口值。
 std::unique_ptr<FunctionPass> createIndVarSimplifyPass();
+// 循环强度削减：仿射值 * 常数 → 新的归纳变量（每次迭代一次加法）。
+std::unique_ptr<FunctionPass> createLoopStrengthReducePass();
 
 // 把 bb 的终结指令替换为跳往 target 的无条件跳转，并清理其它后继 phi 中来自 bb 的入边。
 void setUnconditionalBr(BasicBlock* bb, BasicBlock* target);
