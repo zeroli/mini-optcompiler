@@ -39,6 +39,8 @@ std::unique_ptr<FunctionPass> createLoopStrengthReducePass();
 std::unique_ptr<FunctionPass> createLoopDeletionPass();
 // 循环外提判断：复制循环，把循环不变的条件分支提到循环外。
 std::unique_ptr<FunctionPass> createLoopUnswitchPass(size_t maxLoopSize = 60, int maxUnswitches = 4);
+// 循环展开：T*循环大小 <= fullThreshold 时完全展开，否则尝试按 8/4/2 部分展开（U*大小 <= partialThreshold）。
+std::unique_ptr<FunctionPass> createLoopUnrollPass(size_t fullThreshold = 150, size_t partialThreshold = 80);
 
 // 把 bb 的终结指令替换为跳往 target 的无条件跳转，并清理其它后继 phi 中来自 bb 的入边。
 void setUnconditionalBr(BasicBlock* bb, BasicBlock* target);
